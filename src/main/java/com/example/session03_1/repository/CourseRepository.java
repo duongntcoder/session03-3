@@ -19,4 +19,44 @@ public class CourseRepository {
     public List<Course> findAll() {
         return courses;
     }
+
+    public Course findById(int id) {
+        for (Course course : courses) {
+            if (course.getId() == id) {
+                return course;
+            }
+        }
+        return null;
+    }
+
+    public Course create(Course course) {
+        courses.add(course);
+        return course;
+    }
+
+    public Course update(int id, Course newCourse) {
+
+        Course course = findById(id);
+
+        if (course == null) {
+            return null;
+        }
+
+        course.setTitle(newCourse.getTitle());
+        course.setStatus(newCourse.getStatus());
+        course.setInstructorId(newCourse.getInstructorId());
+
+        return course;
+    }
+
+    public Course deleteById(int id) {
+
+        Course course = findById(id);
+
+        if (course != null) {
+            courses.remove(course);
+        }
+
+        return course;
+    }
 }

@@ -19,4 +19,44 @@ public class InstructorRepository {
     public List<Instructor> findAll() {
         return instructors;
     }
+
+    public Instructor findById(int id) {
+        for (Instructor instructor : instructors) {
+            if (instructor.getId() == id) {
+                return instructor;
+            }
+        }
+        return null;
+    }
+
+    public Instructor create(Instructor instructor) {
+        instructors.add(instructor);
+        return instructor;
+    }
+
+    public Instructor update(int id, Instructor newInstructor) {
+
+        Instructor instructor = findById(id);
+
+        if (instructor == null) {
+            return null;
+        }
+
+        instructor.setName(newInstructor.getName());
+        instructor.setEmail(newInstructor.getEmail());
+
+        return instructor;
+    }
+
+    public Instructor deleteById(int id) {
+
+        Instructor instructor = findById(id);
+
+        if (instructor != null) {
+            instructors.remove(instructor);
+        }
+
+        return instructor;
+    }
+
 }
