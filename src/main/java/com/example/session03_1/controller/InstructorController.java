@@ -1,6 +1,7 @@
 package com.example.session03_1.controller;
 
 import com.example.session03_1.model.Instructor;
+import com.example.session03_1.response.ApiResponse;
 import com.example.session03_1.service.InstructorService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,62 +19,70 @@ public class InstructorController {
         this.instructorService = instructorService;
     }
 
-    // Lấy danh sách
     @GetMapping
-    public ResponseEntity<List<Instructor>> getAllInstructors() {
-        return ResponseEntity.ok(instructorService.getAllInstructors());
+    public ResponseEntity<ApiResponse<List<Instructor>>> getAllInstructors() {
+
+        List<Instructor> instructors = instructorService.getAllInstructors();
+
+        ApiResponse<List<Instructor>> response =
+                new ApiResponse<>(true, "Get all instructors successfully", instructors);
+
+        return ResponseEntity.ok(response);
     }
 
-    // Lấy theo id
     @GetMapping("/{id}")
-    public ResponseEntity<Instructor> getInstructorById(@PathVariable int id) {
+    public ResponseEntity<ApiResponse<Instructor>> getInstructorById(@PathVariable int id) {
 
         Instructor instructor = instructorService.getInstructorById(id);
 
         if (instructor == null) {
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse<>(false, "Instructor not found", null));
         }
 
-        return ResponseEntity.ok(instructor);
+        return ResponseEntity.ok(
+                new ApiResponse<>(true, "Instructor found", instructor)
+        );
     }
 
-    // Thêm mới
     @PostMapping
-    public ResponseEntity<Instructor> createInstructor(
-            @RequestBody Instructor instructor) {
+    public ResponseEntity<ApiResponse<Instructor>> createInstructor(@RequestBody Instructor instructor) {
 
         Instructor created = instructorService.createInstructor(instructor);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(new ApiResponse<>(true, "Instructor created successfully", created));
     }
 
-    // Cập nhật
     @PutMapping("/{id}")
-    public ResponseEntity<Instructor> updateInstructor(
+    public ResponseEntity<ApiResponse<Instructor>> updateInstructor(
             @PathVariable int id,
             @RequestBody Instructor instructor) {
 
-        Instructor updated =
-                instructorService.updateInstructor(id, instructor);
+        Instructor updated = instructorService.updateInstructor(id, instructor);
 
         if (updated == null) {
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse<>(false, "Instructor not found", null));
         }
 
-        return ResponseEntity.ok(updated);
+        return ResponseEntity.ok(
+                new ApiResponse<>(true, "Instructor updated successfully", updated)
+        );
     }
 
-    // Xóa
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteInstructor(@PathVariable int id) {
+    public ResponseEntity<ApiResponse<Instructor>> deleteInstructor(@PathVariable int id) {
 
-        Instructor deleted =
-                instructorService.deleteInstructorById(id);
+        Instructor deleted = instructorService.deleteInstructorById(id);
 
         if (deleted == null) {
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse<>(false, "Instructor not found", null));
         }
 
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(
+                new ApiResponse<>(true, "Instructor deleted successfully", deleted)
+        );
     }
 }
